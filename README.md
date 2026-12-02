@@ -2,12 +2,36 @@
 
 ![ci](https://github.com/olamida/mesh-routing-sim/actions/workflows/ci.yml/badge.svg)
 
-
 **Question:** in a lossy low-power wireless mesh (Thread / Zigbee / Wi-SUN style), how do routing choices trade
 delivery ratio, energy and network lifetime, and how much does route-refresh delay matter when nodes fail?
 Simulation only, pure Python + NumPy.
 
 ![results](figures/fig_mesh.png)
+
+## At a glance
+
+![Infographic summarising the mesh-routing-sim results](figures/infographic.png)
+
+![Animation: One seeded 50-node mesh (seed 3): hop-count versus reliability-aware route choice.](figures/anim_routes.gif)
+
+*One seeded 50-node mesh (seed 3): hop-count versus reliability-aware route choice. Regenerate with `python experiments/make_media.py`.*
+
+## Research context
+
+**Problem.** Low-power wireless meshes (smart metering, street lighting, agricultural and industrial sensing) must deliver data over lossy links on limited batteries. The routing metric decides both delivery and *which nodes die first*, and dying relays create coverage holes. **Decision it informs:** which route metric and refresh interval to configure, and whether energy-awareness is worth its complexity.
+
+**Published methods this repository implements or compares.**
+* **Expected transmission count (ETX)** (De Couto et al. 2003): the metric behind most modern low-power routing; **RPL** (RFC 6550) is the IETF protocol whose objective functions use such metrics.
+* **Hop-count trees** and **controlled flooding** as the classical baselines; an **energy-aware ETX** variant (ETX divided by the parent's residual energy) is this repository's own simple heuristic, with no novelty claimed.
+* Route-refresh delay under node failures as a robustness study.
+
+**Industry tools this maps to (next steps, not used here).** Contiki-NG with Cooja (real RPL, instruction-level firmware), OpenThread/Zephyr, ns-3 for larger topologies, FIT IoT-LAB testbeds. The natural next step is to re-run the same scenarios in Cooja or ns-3 and compare. None is used here.
+
+**Open research questions.**
+* Do the ETX and energy-aware rankings hold under MAC contention, collisions and duty-cycled latency (ns-3/Cooja)?
+* How do bursty and time-varying links, instead of static symmetric ones, change the benefit of energy-awareness?
+* How does the tree-refresh cost (control traffic) trade against the delivery gain seen in the refresh sweep?
+
 
 ## Model
 50 nodes in a 100 x 100 m square, sink at the centre; link reception ratio falls smoothly with distance
@@ -44,21 +68,7 @@ python experiments/run_experiments.py && python experiments/summarize.py && pyth
 ```
 MIT licensed.
 
+## References
 
-## Simulated animation
-
-[![Energy-aware routing, residual energy and parent tree](figures/demo_routing.gif)](figures/demo_routing.gif)
-
-*Energy-aware routing, residual energy and parent tree. Regenerate with `python experiments/make_animation.py`; the frames are produced by this project's own simulator.*
-
-
-## How this connects
-
-Networks counterpart to [`iot-energy-lab`](https://github.com/olamida/iot-energy-lab) and the communication model discussion in [`stc-corridors`](https://github.com/olamida/stc-corridors).
-
-## Portfolio documentation
-
-- [`APP-GUIDE.md`](APP-GUIDE.md) — work executed and work still to do.
-- [`USER-GUIDE.md`](USER-GUIDE.md) — end-user manual.
-- [`PENDING-TASKS.md`](PENDING-TASKS.md) — AI session-continuity ledger.
-- [`SYSTEM-DOCUMENTATION.md`](SYSTEM-DOCUMENTATION.md) — developer/architecture reference.
+1. De Couto, D. S. J., Aguayo, D., Bicket, J. and Morris, R. (2003). A high-throughput path metric for multi-hop wireless routing. *ACM MobiCom 2003*.
+2. Winter, T. (ed.) et al. (2012). RPL: IPv6 routing protocol for low-power and lossy networks. IETF RFC 6550. https://www.rfc-editor.org/info/rfc6550

@@ -37,7 +37,6 @@ class Config:
     refresh: int = 200
     ttl: int = 12
     seed: int = 0
-    record: bool = False          # optional snapshots for the demo animation
 
 
 @dataclass
@@ -49,7 +48,6 @@ class Result:
     first_death: float            # tick of first battery death (horizon if none)
     dead_by_energy: int
     mean_hops: float
-    trace: Optional[List[dict]] = None   # only populated when Config.record is True
 
 
 def make_topology(cfg: Config):
@@ -123,7 +121,6 @@ def run(cfg: Config, topo=None) -> Result:
     first_death = float(cfg.horizon)
     dead_energy = 0
     nbrs = [np.nonzero(prr[u])[0] for u in range(n)]
-    trace: Optional[List[dict]] = [] if cfg.record else None
 
     def spend(v, amt):
         nonlocal first_death, dead_energy, spent
@@ -182,13 +179,6 @@ def run(cfg: Config, topo=None) -> Result:
                     u, h = p, h + 1
                 if ok:
                     delivered += 1; hops_sum += h
-        if cfg.record and (t % max(1, cfg.refresh // 4) == 0 or t == cfg.horizon - 1):
-            trace.append({"t": t,
-                          "energy": energy.copy(),
-                          "alive": alive.copy(),
-                          "parent": None if parent is None else parent.copy(),
-                          "delivered": delivered,
-                          "generated": generated})
     return Result(generated, delivered, delivered / max(1, generated),
                   spent / max(1, delivered), first_death, dead_energy,
-                  hops_sum / max(1, delivered), trace)
+                  hops_sum / max(1, delivered))
